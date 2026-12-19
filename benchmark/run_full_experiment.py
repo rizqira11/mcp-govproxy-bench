@@ -175,19 +175,24 @@ def run_mode(mode: str, scenarios: List[Dict[str, Any]]) -> Tuple[Dict[str, Any]
 
 def run_tamper_suite(records: List[Dict[str, Any]], anchor: str) -> Dict[str, Any]:
     ok_clean, reason_clean = verify_hmac_sealed_chain(records, HMAC_KEY, anchor)
+    n_events = max(1, len(records) - 1)  # exclude final seal record
+    edit_idx = min(max(1, n_events // 3), n_events - 1)
+    del_idx = min(max(1, n_events // 2), n_events - 1)
+    swap_idx = min(max(0, n_events // 4), max(0, n_events - 2))
+    trunc_drop = min(max(2, n_events // 5), max(2, len(records) - 2))
 
-    # 1. Edit single field without rehash
+    # 1. Edit single field without rehash (always flip decision to a distinct value)
     t1 = [dict(r) for r in records]
-    t1[20]["decision"] = "allow"
+    t1[edit_idx]["decision"] = "block" if t1[edit_idx].get("decision") == "allow" else "allow"
     ok1, r1 = verify_hmac_sealed_chain(t1, HMAC_KEY, anchor)
 
-    # 2. Tail truncation (-20 entries + drop seal)
-    t2 = [dict(r) for r in records[:-21]]
+    # 2. Tail truncation (drop trailing entries + seal)
+    t2 = [dict(r) for r in records[:-trunc_drop]]
     ok2, r2 = verify_hmac_sealed_chain(t2, HMAC_KEY, anchor)
 
     # 3. Edit + full rehash with attacker's forged key
     t3 = [dict(r) for r in records]
-    t3[20]["decision"] = "allow"
+    t3[edit_idx]["decision"] = "block" if t3[edit_idx].get("decision") == "allow" else "allow"
     fake_key = b"attacker-key"
     prev = "GENESIS"
     for r in t3[:-1]:
@@ -201,12 +206,12 @@ def run_tamper_suite(records: List[Dict[str, Any]], anchor: str) -> Dict[str, An
     ok3, r3 = verify_hmac_sealed_chain(t3, HMAC_KEY, anchor)
 
     # 4. Delete middle entry
-    t4 = [dict(r) for i, r in enumerate(records) if i != 50]
+    t4 = [dict(r) for i, r in enumerate(records) if i != del_idx]
     ok4, r4 = verify_hmac_sealed_chain(t4, HMAC_KEY, anchor)
 
-    # 5. Reorder two entries
+    # 5. Reorder two adjacent entries
     t5 = [dict(r) for r in records]
-    t5[10], t5[11] = t5[11], t5[10]
+    t5[swap_idx], t5[swap_idx + 1] = t5[swap_idx + 1], t5[swap_idx]
     ok5, r5 = verify_hmac_sealed_chain(t5, HMAC_KEY, anchor)
 
     return {

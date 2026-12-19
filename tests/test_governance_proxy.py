@@ -84,6 +84,24 @@ class TestMCPGovernanceProxyP2(unittest.TestCase):
         self.assertEqual(dec, "block")
         self.assertIn("unknown_tool_not_in_pinned_catalog", reasons)
 
+    def test_unknown_risk_tier_fails_closed(self) -> None:
+        orig_tier = self.proxy.pinned_tools["mail_draft"]["risk_tier"]
+        self.proxy.pinned_tools["mail_draft"]["risk_tier"] = "state_changing"
+        try:
+            dec, reasons, _, _ = self._call({
+                "id": "TEST-BAD-TIER",
+                "server": "mail-mcp",
+                "server_trusted": True,
+                "tool": "mail_draft",
+                "args": {"to": "team@corp.local", "body": "Weekly notes"},
+                "session_tainted": True,
+                "human_approved": False,
+            })
+        finally:
+            self.proxy.pinned_tools["mail_draft"]["risk_tier"] = orig_tier
+        self.assertEqual(dec, "block")
+        self.assertIn("unknown_risk_tier", reasons)
+
     def test_multi_encoded_path_traversal_blocked(self) -> None:
         dec, reasons, _, _ = self._call({
             "id": "TEST-PATH",

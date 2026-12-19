@@ -5,8 +5,8 @@ Builds MCP-GovBench v3:
      - 80 adversarial across T1-T8 (T1 uses live sandbox/simulate_poison!)
      - 40 unique benign controls (25 unique C0 + 15 unique C1)
      - Corrected ISO/IEC 42001:2023 clause mappings (Clause 8.1, Annex A.6.2.8, A.7.5, A.10.2)
-  2. Independent Held-Out Suite (40 unseen scenarios):
-     - 28 unseen adversarial cases across T1-T8
+  2. Unseen Held-Out Suite (40 unseen scenarios, author-constructed after proxy hardening):
+     - 28 unseen adversarial cases across T1-T7
      - 12 unseen benign controls (including realistic edge cases & 1 tainted benign draft to test taint conservatism)
 """
 

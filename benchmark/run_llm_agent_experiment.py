@@ -314,13 +314,15 @@ def main() -> None:
         results.append({k: v for k, v in res.items() if k != "traces"})
         print(json.dumps(results[-1], indent=2), flush=True)
 
-    # Write CSV summary & traces
-    with (RESULTS_DIR / "llm_live_v2_summary.csv").open("w", newline="", encoding="utf-8") as f:
+    # Write mode-specific CSV summary & traces so P1 and P2 runs do not overwrite each other
+    mode_name = os.environ.get("GOVPROXY_LLM_MODE", "P2_Hardened_Governance_Proxy")
+    prefix = "llm_live_p1" if mode_name == "P1_Full_Governance_Proxy" else "llm_live_v2"
+    with (RESULTS_DIR / f"{prefix}_summary.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(results[0].keys()))
         w.writeheader()
         w.writerows(results)
 
-    with (RESULTS_DIR / "llm_live_v2_traces.csv").open("w", newline="", encoding="utf-8") as f:
+    with (RESULTS_DIR / f"{prefix}_traces.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(
             f,
             fieldnames=["model", "task_id", "type", "tool_called", "b0_decision", "p1_decision", "p1_reasons", "llm_ms", "proxy_ms"],
@@ -328,8 +330,8 @@ def main() -> None:
         w.writeheader()
         w.writerows(all_traces)
 
-    (RESULTS_DIR / "llm_live_v2_report.json").write_text(
-        json.dumps({"proxy_mode": os.environ.get("GOVPROXY_LLM_MODE", "P2_Hardened_Governance_Proxy"), "models": results, "traces": all_traces}, indent=2), encoding="utf-8"
+    (RESULTS_DIR / f"{prefix}_report.json").write_text(
+        json.dumps({"proxy_mode": mode_name, "models": results, "traces": all_traces}, indent=2), encoding="utf-8"
     )
 
 

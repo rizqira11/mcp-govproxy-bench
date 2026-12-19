@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or benchmark suite, please cite it using the metadata below."
 type: software
 title: "MCP-GovBench & GovProxy: Runtime Governance Proxy and Reproducible Benchmark Harness for MCP-Based Autonomous Agents"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-19"
 license: MIT
 repository-code: "https://github.com/rizqira11/mcp-govproxy-bench"

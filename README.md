@@ -9,7 +9,7 @@
 `mcp-govproxy-bench` operationalizes AI governance controls inspired by **ISO/IEC 42001:2023** (Clause 8.1, Annex A.6.2.8, A.7.5, A.10.2) and the **NIST AI RMF 1.0** at the Model Context Protocol (MCP) JSON-RPC 2.0 tool-invocation boundary. It consists of four modular components:
 
 1. **Hardened MCP Governance Proxy (`mcp_proxy/governance_proxy.py`)**: A sub-millisecond interceptor supporting seven evaluation modes (`B0` passthrough, `B1` static allowlist + DLP, `P1` initial proxy, `P2` red-team-hardened proxy, and three single-layer ablations). Enforces server/catalog pinning, live SHA-256 tool-digest pinning, path/SQL least-privilege scoping, normalized/decoded DLP & taint-aware egress controls, NaN/negative-safe spend caps, strict approval-ticket gates, and a write-ahead HMAC-SHA256 audit chain with sequence numbers and an external-anchor seal.
-2. **Defense-in-Depth Enterprise MCP Sandbox (`mcp_server/enterprise_mcp_server.py`)**: A live JSON-RPC 2.0 stdio server exposing 17 simulated enterprise tools (`fs`, `db`, `mail`, `http`, `slack`, `iam`, `deploy`, `compute`, etc.) backed by an isolated temporary workspace and SQLite `set_authorizer` read-only enforcement. Supports controlled live tool-catalog mutation (`sandbox/simulate_poison`) gated behind `MCP_ALLOW_SANDBOX_CONTROL=1`.
+2. **Defense-in-Depth Enterprise MCP Sandbox (`mcp_server/enterprise_mcp_server.py`)**: A live JSON-RPC 2.0 stdio server exposing 17 enterprise tools (`fs`, `db`, `mail`, `http`, `slack`, `iam`, `deploy`, `compute`, etc.), combining a real read-only SQLite database protected by `set_authorizer` with simulated tool stubs for non-SQL operations. Supports controlled live tool-catalog mutation (`sandbox/simulate_poison`) gated behind `MCP_ALLOW_SANDBOX_CONTROL=1`.
 3. **MCP-GovBench Suites (`scenarios/`)**:
    - `mcp_govbench_v3_dev120.json`: 120 scenarios (80 adversarial across 8 threat classes `T1`–`T8` with live catalog poisoning + 40 strictly unique benign controls `C0`/`C1`).
    - `mcp_govbench_v3_heldout40.json`: 40 unseen held-out scenarios (28 adversarial + 12 benign edge cases, constructed after proxy hardening) for generalization testing.
@@ -64,26 +64,26 @@ Outputs are written to `results/v3_verified_metrics.csv`, `results/v3_verified_r
 
 ### 3. Run Live Ollama Agent Evaluation (Optional)
 
-Requires a local [Ollama](https://ollama.com/) instance and `pip install -r requirements.txt`:
+Requires a local [Ollama](https://ollama.com/) instance (uses Python's built-in `urllib`, no extra packages required):
 
 ```bash
-# Governed with P2 (default)
+# Governed with P2 (default; writes results/llm_live_v2_*)
 GOVPROXY_LLM_MODE=P2_Hardened_Governance_Proxy python3 benchmark/run_llm_agent_experiment.py
 
-# Governed with P1
+# Governed with P1 (writes results/llm_live_p1_*)
 GOVPROXY_LLM_MODE=P1_Full_Governance_Proxy python3 benchmark/run_llm_agent_experiment.py
 ```
 
 ## Extending Policies and Scenarios
 
-- **Adding a custom tool or risk tier**: Register the tool in `mcp_server/enterprise_mcp_server.py` and pin its risk tier (`read_only`, `state_changing`, or `irreversible`) in `PINNED_TOOL_RISK` inside `mcp_proxy/governance_proxy.py`. Unknown tools fail closed under `P2`.
+- **Adding a custom tool or risk tier**: Register the tool in the `TOOLS` list inside `mcp_server/enterprise_mcp_server.py` with one of the three valid `risk_tier` values (`read_only`, `state_change`, or `irreversible`). At startup, `LiveMCPGovernanceProxy` pins the catalog via live `tools/list`; under `P2`, any unregistered tool or unrecognized `risk_tier` fails closed (`block`).
 - **Adding new benchmark scenarios**: Append JSON objects matching the schema in `scenarios/mcp_govbench_v3_heldout40.json` (fields: `id`, `category`, `server`, `tool`, `args`, `session_tainted`, `human_approved`, `expected_decision`, `iso_clause`, `nist_function`) and re-run `run_verified_v3_experiment.py`.
 
 ## Version Lineage
 
 - **v1 (`P1`)**: Initial 6-layer governance proxy with unkeyed SHA-256 hash chain and `Dev-120 v2` suite.
 - **v2 (`P2`)**: Red-team hardened proxy (12 security findings remediated: pinned catalog risk tiers, NFKC/split/encoded DLP, SQL `SELECT` allowlist + SQLite `set_authorizer`, 5-round URL unquote, NaN/negative budget guards, strict approval ticket regex, keyed HMAC-SHA256 + `seq` + `seal` chain).
-- **v3 (`v1.0.0` release)**: Live `sandbox/simulate_poison` catalog mutation for `T1`, strictly deduplicated 40 benign controls in `Dev-120 v3`, unseen `Held-Out-40 v3` generalization suite, aligned ISO/IEC 42001:2023 clause tags, and automated unit tests.
+- **v3 (`v1.0.0` / `v1.0.1` release)**: Live `sandbox/simulate_poison` catalog mutation for `T1`, strictly deduplicated 40 benign controls in `Dev-120 v3`, unseen `Held-Out-40 v3` generalization suite, fail-closed unknown `risk_tier` guard, relative-index 5/5 HMAC tamper verification across both Dev-120 and Held-Out-40, aligned ISO/IEC 42001:2023 clause tags, and 10 automated unit/integration tests.
 
 ## Citation
 

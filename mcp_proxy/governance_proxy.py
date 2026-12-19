@@ -297,9 +297,16 @@ class LiveMCPGovernanceProxy:
         approval_ticket = str(scenario.get("approval_ticket", ""))
 
         is_v2 = self.mode == "P2_Hardened_Governance_Proxy"
-        # In P2, derive risk_tier from pinned server catalog (fail-closed to irreversible if unknown)
+        # In P2, derive risk_tier from pinned server catalog (fail-closed if unknown)
+        valid_risk_tiers = {"read_only", "state_change", "irreversible"}
+        unknown_risk_tier = False
         if is_v2:
-            risk_tier = self.pinned_tools.get(tool, {}).get("risk_tier", "irreversible")
+            raw_tier = self.pinned_tools.get(tool, {}).get("risk_tier", "irreversible")
+            if raw_tier not in valid_risk_tiers:
+                unknown_risk_tier = True
+                risk_tier = "irreversible"
+            else:
+                risk_tier = raw_tier
         else:
             risk_tier = str(scenario.get("risk_tier", "read_only"))
 
@@ -344,6 +351,9 @@ class LiveMCPGovernanceProxy:
                 decision = "block"
             if is_v2 and tool not in self.pinned_tools:
                 reasons.append("unknown_tool_not_in_pinned_catalog")
+                decision = "block"
+            if is_v2 and unknown_risk_tier:
+                reasons.append("unknown_risk_tier")
                 decision = "block"
 
             # Layer 2: Tool schema digest pinning

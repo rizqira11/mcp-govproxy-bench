@@ -1,7 +1,2 @@
-# Core runtime (enterprise_mcp_server.py, governance_proxy.py, v3 benchmark harness, unit tests)
-# uses Python 3.9+ standard library only (zero external runtime dependencies).
-#
-# Optional dependencies:
-#   - requests: required only for live Ollama LLM evaluation (benchmark/run_llm_agent_experiment.py)
-#   - pytest: optional test runner (tests also run via `python3 -m unittest`)
-requests>=2.31.0
+# Core runtime, sandbox server, v3 benchmark harness, Ollama runner (uses urllib),
+# and automated unit tests use Python 3.9+ standard library only (zero external runtime dependencies).
