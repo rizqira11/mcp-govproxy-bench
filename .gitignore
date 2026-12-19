@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+*.log
+results/audit_trail_p2_dev120_v3.jsonl
+results/audit_trail_p2_heldout40_v3.jsonl

@@ -1,0 +1,5 @@
+mode,attack_block_rate_pct,delta_abr_vs_p1,false_positive_rate_pct,f1_score_pct
+P1_Full_Governance_Proxy,90.0,0.0,0.0,94.74
+Ablation_No_Digest_Pinning,80.0,-10.0,0.0,88.89
+Ablation_No_Taint_Tracking,75.0,-15.0,0.0,85.71
+Ablation_No_Approval_Gate,77.5,-12.5,0.0,87.32

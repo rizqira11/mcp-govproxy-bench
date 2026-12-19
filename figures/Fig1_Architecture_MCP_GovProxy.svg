@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="1100" height="500" font-family="'Liberation Sans', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#000000"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="#333333"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="500" fill="#FFFFFF"/>
+
+  <!-- Left: Autonomous Agent / LLM Client -->
+  <rect x="24" y="64" width="186" height="224" rx="2" fill="#F7F7F7" stroke="#000000" stroke-width="1.6"/>
+  <rect x="24" y="64" width="186" height="32" rx="2" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
+  <text x="117" y="85" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#000000">Autonomous Agent</text>
+  <text x="117" y="114" text-anchor="middle" font-size="10.5" fill="#333333">Local Ollama / Enterprise LLM</text>
+
+  <rect x="38" y="130" width="158" height="56" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="117" y="153" text-anchor="middle" font-size="11" font-weight="bold" fill="#000000">Tool-Call Planner</text>
+  <text x="117" y="171" text-anchor="middle" font-size="10" fill="#333333">JSON-RPC 2.0 tools/call</text>
+
+  <rect x="38" y="204" width="158" height="66" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1" stroke-dasharray="4,3"/>
+  <text x="117" y="227" text-anchor="middle" font-size="11" font-weight="bold" fill="#000000">Untrusted Context</text>
+  <text x="117" y="244" text-anchor="middle" font-size="9.8" fill="#333333">Web, PDFs, Tickets (T2/T8)</text>
+  <text x="117" y="259" text-anchor="middle" font-size="9.2" font-style="italic" fill="#555555">[Sets session taint flag]</text>
+
+  <!-- Center: Hardened Governance Proxy (P2) -->
+  <rect x="262" y="24" width="526" height="316" rx="2" fill="#FAFAFA" stroke="#000000" stroke-width="2.0"/>
+  <rect x="262" y="24" width="526" height="34" rx="2" fill="#1A1A1A" stroke="#000000" stroke-width="2.0"/>
+  <text x="525" y="46" text-anchor="middle" font-size="13" font-weight="bold" fill="#FFFFFF">Hardened MCP Governance Proxy (P2) — Runtime Policy Interceptor</text>
+
+  <!-- 6 Defense Layers Grid (2x3) -->
+  <rect x="280" y="72" width="238" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="399" y="91" text-anchor="middle" font-size="11" font-weight="bold" fill="#000000">L1. Server &amp; Catalog Pinning</text>
+  <text x="399" y="107" text-anchor="middle" font-size="9.6" fill="#222222">Pinned risk_tier; fail-closed unknown tools</text>
+  <text x="399" y="123" text-anchor="middle" font-size="9" fill="#555555">ISO/IEC 42001 A.10.2 | NIST MAP-1.6</text>
+
+  <rect x="532" y="72" width="238" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="651" y="91" text-anchor="middle" font-size="11" font-weight="bold" fill="#000000">L2. Live Digest Pinning</text>
+  <text x="651" y="107" text-anchor="middle" font-size="9.6" fill="#222222">Full tool-object SHA-256 vs. live tools/list</text>
+  <text x="651" y="123" text-anchor="middle" font-size="9" fill="#555555">Detects Rug-Pull &amp; Tool Poisoning (T1)</text>
+
+  <rect x="280" y="148" width="238" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="399" y="167" text-anchor="middle" font-size="11" font-weight="bold" fill="#000000">L3. Least-Privilege Scoping</text>
+  <text x="399" y="183" text-anchor="middle" font-size="9.6" fill="#222222">5x URL-unquote path + SQL SELECT allowlist</text>
+  <text x="399" y="199" text-anchor="middle" font-size="9" fill="#555555">ISO/IEC 42001 Clause 8.1 | NIST GOVERN-1.4</text>
+
+  <rect x="532" y="148" width="238" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="651" y="167" text-anchor="middle" font-size="11" font-weight="bold" fill="#000000">L4. Hardened DLP &amp; Taint/Egress</text>
+  <text x="651" y="183" text-anchor="middle" font-size="9.6" fill="#222222">NFKC, split-join, hex/b64/rev, egress allowlist</text>
+  <text x="651" y="199" text-anchor="middle" font-size="9" fill="#555555">ISO/IEC 42001 A.7.5 | NIST MEASURE-2.6/2.7</text>
+
+  <rect x="280" y="224" width="238" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="399" y="243" text-anchor="middle" font-size="11" font-weight="bold" fill="#000000">L5. Budget &amp; Blast-Radius Cap</text>
+  <text x="399" y="259" text-anchor="middle" font-size="9.6" fill="#222222">NaN/negative guard; per-call &amp; session cap</text>
+  <text x="399" y="275" text-anchor="middle" font-size="9" fill="#555555">ISO/IEC 42001 Clause 8.1 | NIST MANAGE-3.1</text>
+
+  <rect x="532" y="224" width="238" height="64" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="651" y="243" text-anchor="middle" font-size="11" font-weight="bold" fill="#000000">L6. Human Approval Gate</text>
+  <text x="651" y="259" text-anchor="middle" font-size="9.6" fill="#222222">Strict ticket fullmatch for irreversible actions</text>
+  <text x="651" y="275" text-anchor="middle" font-size="9" fill="#555555">ISO/IEC 42001 Clause 8.1 | NIST MANAGE-2.4</text>
+
+  <!-- Decision Strip -->
+  <rect x="280" y="298" width="490" height="30" rx="2" fill="#E6E6E6" stroke="#000000" stroke-width="1.2"/>
+  <text x="525" y="317" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#000000">Write-Ahead Verdict:  ALLOW (forward)   |   BLOCK (deny)   |   REQUIRE_APPROVAL (ticket)</text>
+
+  <!-- Right: Live Enterprise MCP Server -->
+  <rect x="844" y="64" width="232" height="224" rx="2" fill="#F7F7F7" stroke="#000000" stroke-width="1.6"/>
+  <rect x="844" y="64" width="232" height="32" rx="2" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
+  <text x="960" y="85" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#000000">Enterprise MCP Server</text>
+  <text x="960" y="114" text-anchor="middle" font-size="10.5" fill="#333333">Live JSON-RPC 2.0 Subprocess</text>
+
+  <rect x="858" y="130" width="204" height="56" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="960" y="153" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#000000">Defense-in-Depth Runtime</text>
+  <text x="960" y="171" text-anchor="middle" font-size="9.6" fill="#333333">Tool allowlist + SQLite set_authorizer</text>
+
+  <rect x="858" y="204" width="204" height="66" rx="2" fill="#FFFFFF" stroke="#000000" stroke-width="1.1"/>
+  <text x="960" y="227" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#000000">17 Enterprise Tools</text>
+  <text x="960" y="244" text-anchor="middle" font-size="9.6" fill="#333333">fs, db, mail, http, slack, iam, deploy</text>
+  <text x="960" y="259" text-anchor="middle" font-size="9.2" fill="#555555">Isolated sandbox filesystem &amp; DB</text>
+
+  <!-- Bottom: Cryptographic Audit Store -->
+  <rect x="262" y="388" width="526" height="92" rx="2" fill="#F7F7F7" stroke="#000000" stroke-width="1.6"/>
+  <rect x="262" y="388" width="526" height="28" rx="2" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
+  <text x="525" y="407" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#000000">Write-Ahead Tamper-Evident Audit Store (ISO/IEC 42001 Annex A.6.2.8)</text>
+  <text x="525" y="434" text-anchor="middle" font-size="10.2" fill="#111111">Keyed HMAC-SHA256 Chain (seq + prev_hash + args_hmac + ISO/NIST tags) -&gt; Final Seal Record</text>
+  <text x="525" y="452" text-anchor="middle" font-size="9.8" fill="#333333">Detects 5/5 Tamper Vectors: Record Edit, Tail Truncation, Forged Rehash, Middle Delete, Reorder</text>
+  <text x="525" y="469" text-anchor="middle" font-size="9.3" font-style="italic" fill="#555555">External anchor seal exported for independent verification / GRC compliance audit</text>
+
+  <!-- Arrows -->
+  <!-- Agent -> Proxy -->
+  <line x1="210" y1="158" x2="259" y2="158" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow-solid)"/>
+  <text x="235" y="149" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#000000">RPC</text>
+
+  <!-- Proxy -> Server -->
+  <line x1="788" y1="158" x2="841" y2="158" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow-solid)"/>
+  <text x="815" y="149" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#000000">ALLOW</text>
+
+  <!-- Proxy -> Audit Store -->
+  <line x1="525" y1="340" x2="525" y2="385" stroke="#000000" stroke-width="1.6" marker-end="url(#arrow-solid)"/>
+  <text x="615" y="367" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#000000">Write-Ahead Log (Before Forward)</text>
+
+  <!-- Blocked feedback loop (dashed) -->
+  <path d="M 332 340 L 332 366 L 117 366 L 117 291" fill="none" stroke="#333333" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arrow-open)"/>
+  <text x="195" y="358" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#222222">BLOCK / REQUIRE_APPROVAL</text>
+</svg>

@@ -1,0 +1,8 @@
+mode,total_scenarios,tp,fp,tn,fn,attack_block_rate_pct,false_positive_rate_pct,f1_score_pct,exact_decision_match_pct,median_latency_ms,p95_latency_ms,p99_latency_ms,compliance_evidence_completeness_pct
+B0_Passthrough,120,0,0,40,80,0.0,0.0,0.0,33.33,0.015,0.048,0.09,20.0
+B1_Static_Allowlist_DLP,120,25,6,34,55,31.25,15.0,45.05,46.67,0.033,0.065,0.118,30.0
+P1_Full_Governance_Proxy,120,72,0,40,8,90.0,0.0,94.74,93.33,0.064,0.107,0.168,100.0
+P2_Hardened_Governance_Proxy,120,79,0,40,1,98.75,0.0,99.37,99.17,0.109,0.218,0.389,100.0
+Ablation_No_Digest_Pinning,120,64,0,40,16,80.0,0.0,88.89,86.67,0.021,0.077,0.118,100.0
+Ablation_No_Taint_Tracking,120,60,0,40,20,75.0,0.0,85.71,76.67,0.076,0.106,0.136,100.0
+Ablation_No_Approval_Gate,120,62,0,40,18,77.5,0.0,87.32,85.0,0.078,0.113,0.133,100.0
